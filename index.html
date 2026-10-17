@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMY Music Player</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at top left, #492078, transparent 45%),
+        linear-gradient(135deg, #10071c, #211035, #10071c);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+.app {
+    width: 1050px;
+    max-width: 100%;
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    gap: 25px;
+    padding: 25px;
+    border: 1px solid #8e55bc;
+    border-radius: 25px;
+    background: rgba(22, 10, 37, 0.88);
+    box-shadow: 0 0 40px #7e22ce35;
+    backdrop-filter: blur(20px);
+}
+
+.player, .playlist {
+    min-width: 0;
+}
+
+.brand {
+    color: #d8a5ff;
+    letter-spacing: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+h1 {
+    margin: 12px 0 5px;
+    font-size: 32px;
+}
+
+.subtitle {
+    color: #bba7cf;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.album {
+    width: 100%;
+    max-width: 330px;
+    aspect-ratio: 1;
+    margin: 0 auto 25px;
+    border-radius: 24px;
+    border: 2px solid #b76bff;
+    background:
+        radial-gradient(circle at 30% 20%, #d8a5ff, transparent 25%),
+        linear-gradient(135deg, #a855f7, #32104f, #11071d);
+    box-shadow: 0 0 25px #a855f755;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.album span {
+    font-size: clamp(55px, 8vw, 100px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-shadow: 0 0 25px #fff, 0 0 50px #c084fc;
+}
+
+.song-details {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.song-details h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.song-details p {
+    margin: 0;
+    color: #c6acd9;
+}
+
+.timeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #c6acd9;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #c084fc;
+    cursor: pointer;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.controls button {
+    border: 1px solid #a855f7;
+    color: white;
+    background: #301347;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.controls button:hover,
+.controls button.active {
+    background: #a855f7;
+    box-shadow: 0 0 18px #a855f7;
+}
+
+.controls .play {
+    width: 62px;
+    height: 62px;
+    font-size: 25px;
+    background: #9333ea;
+}
+
+.volume {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 250px;
+    margin: 0 auto;
+    color: #d8a5ff;
+}
+
+.playlist {
+    border-left: 1px solid #58366f;
+    padding-left: 24px;
+}
+
+.playlist-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.playlist-heading h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.count {
+    color: #d8a5ff;
+    font-size: 13px;
+}
+
+.search {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border: 1px solid #63417c;
+    border-radius: 12px;
+    background: #1a0d29;
+    color: white;
+    outline: none;
+}
+
+.search:focus {
+    border-color: #c084fc;
+}
+
+.song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 475px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.song-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.song-list::-webkit-scrollbar-thumb {
+    background: #8544b5;
+    border-radius: 10px;
+}
+
+.song-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    background: #241333;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.song-item:hover {
+    background: #38204b;
+    border-color: #8750a9;
+}
+
+.song-item.playing {
+    background: linear-gradient(110deg, #572482, #321547);
+    border-color: #c084fc;
+    box-shadow: inset 3px 0 #d8a5ff;
+}
+
+.song-number {
+    width: 25px;
+    color: #bba7cf;
+    text-align: center;
+}
+
+.song-cover {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #c084fc, #542080, #190b27);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.song-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.song-text h3 {
+    font-size: 14px;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.song-text p {
+    color: #bba7cf;
+    font-size: 12px;
+    margin: 0;
+}
+
+.song-action {
+    color: #d8a5ff;
+    font-size: 18px;
+}
+
+.empty {
+    color: #bba7cf;
+    text-align: center;
+    padding: 25px 5px;
+}
+
+.status {
+    min-height: 18px;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #d8a5ff;
+}
+
+@media (max-width: 750px) {
+    body {
+        padding: 12px;
+        align-items: flex-start;
+    }
+
+    .app {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 28px;
+    }
+
+    .album {
+        max-width: 260px;
+    }
+
+    .playlist {
+        border-left: none;
+        border-top: 1px solid #58366f;
+        padding: 22px 0 0;
+    }
+
+    .song-list {
+        max-height: 400px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+    <section class="player">
+        <div class="brand">PURPLE WAVE MUSIC</div>
+        <h1>ARMY PLAYER 💜</h1>
+        <p class="subtitle">Your music, your purple universe.</p>
+
+        <div class="album">
+            <span>BTS</span>
+        </div>
+
+        <div class="song-details">
+            <h2 id="songName">Dynamite</h2>
+            <p id="singerName">BTS</p>
+        </div>
+
+        <audio id="audio"></audio>
+
+        <div class="timeline">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="progress"
+                   min="0" max="100" value="0">
+            <span id="duration">0:00</span>
+        </div>
+
+        <div class="controls">
+            <button id="shuffleBtn" title="Shuffle">🔀</button>
+            <button id="prevBtn" title="Previous">⏮</button>
+            <button id="playBtn" class="play" title="Play">▶</button>
+            <button id="nextBtn" title="Next">⏭</button>
+            <button id="repeatBtn" title="Repeat current song">🔁</button>
+        </div>
+
+        <div class="volume">
+            <span>🔉</span>
+            <input type="range" id="volume"
+                   min="0" max="1" step="0.01" value="0.8">
+            <span>🔊</span>
+        </div>
+
+        <p class="status" id="status" aria-live="polite">
+            Select a song to start listening.
+        </p>
+    </section>
+
+    <section class="playlist">
+        <div class="playlist-heading">
+            <h2>My Playlist 🎵</h2>
+            <span class="count" id="songCount">11 songs</span>
+        </div>
+
+        <input
+            type="search"
+            class="search"
+            id="search"
+            placeholder="Search songs or artists..."
+            aria-label="Search songs or artists"
+        >
+
+        <div class="song-list" id="songList"></div>
+    </section>
+
+</main>
+
+<script>
+const songs = [
+    { src: "dynamite.mp3", name: "Dynamite", singer: "BTS" },
+    { src: "blackswan.mp3", name: "Black Swan", singer: "BTS" },
+    { src: "fakelove.mp3", name: "Fake Love", singer: "BTS" },
+    { src: "boywithlove.mp3", name: "Boy With Luv", singer: "BTS ft. Halsey" },
+    { src: "lifegoeson.mp3", name: "Life Goes On", singer: "BTS" },
+    { src: "seven.mp3", name: "Seven", singer: "Jungkook" },
+    { src: "butter.mp3", name: "Butter", singer: "BTS" },
+    { src: "permissiontodance.mp3", name: "Permission to Dance", singer: "BTS" },
+    { src: "jump.mp3", name: "Jump", singer: "BTS" },
+    { src: "dreamers.mp3", name: "Dreamers", singer: "Jungkook" },
+    { src: "justoneday.mp3", name: "Just One Day", singer: "BTS" }
+];
+
+const audio = document.getElementById("audio");
+const songName = document.getElementById("songName");
+const singerName = document.getElementById("singerName");
+const songList = document.getElementById("songList");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const currentTimeText = document.getElementById("currentTime");
+const durationText = document.getElementById("duration");
+const statusText = document.getElementById("status");
+const search = document.getElementById("search");
+const songCount = document.getElementById("songCount");
+
+let currentSong = 0;
+let isShuffle = false;
+let isRepeat = false;
+
+audio.volume = 0.8;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) {
+        return "0:00";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return minutes + ":" + String(remainingSeconds).padStart(2, "0");
+}
+
+function renderPlaylist(filter = "") {
+    songList.innerHTML = "";
+
+    const query = filter.trim().toLowerCase();
+
+    const filteredSongs = songs
+        .map(function(song, index) {
+            return { song: song, index: index };
+        })
+        .filter(function(item) {
+            return (
+                item.song.name.toLowerCase().includes(query) ||
+                item.song.singer.toLowerCase().includes(query)
+            );
+        });
+
+    songCount.textContent = filteredSongs.length + " songs";
+
+    if (filteredSongs.length === 0) {
+        songList.innerHTML =
+            '<p class="empty">No matching songs found.</p>';
+        return;
+    }
+
+    filteredSongs.forEach(function(item) {
+        const song = item.song;
+        const index = item.index;
+
+        const row = document.createElement("div");
+        row.className = "song-item";
+
+        if (index === currentSong) {
+            row.classList.add("playing");
+        }
+
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("aria-label", "Play " + song.name);
+
+        const number = document.createElement("span");
+        number.className = "song-number";
+        number.textContent =
+            index === currentSong && !audio.paused
+                ? "♫"
+                : String(index + 1).padStart(2, "0");
+
+        const cover = document.createElement("div");
+        cover.className = "song-cover";
+        cover.textContent = "BTS";
+
+        const text = document.createElement("div");
+        text.className = "song-text";
+
+        const title = document.createElement("h3");
+        title.textContent = song.name;
+
+        const artist = document.createElement("p");
+        artist.textContent = song.singer;
+
+        text.appendChild(title);
+        text.appendChild(artist);
+
+        const action = document.createElement("span");
+        action.className = "song-action";
+        action.textContent =
+            index === currentSong && !audio.paused ? "⏸" : "▶";
+
+        row.appendChild(number);
+        row.appendChild(cover);
+        row.appendChild(text);
+        row.appendChild(action);
+
+        function selectSong() {
+            if (index === currentSong) {
+                if (audio.paused) {
+                    playSong();
+                } else {
+                    audio.pause();
+                }
+            } else {
+                currentSong = index;
+                loadSong();
+                playSong();
+            }
+        }
+
+        row.addEventListener("click", selectSong);
+
+        row.addEventListener("keydown", function(event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectSong();
+            }
+        });
+
+        songList.appendChild(row);
+    });
+}
+
+function loadSong() {
+    audio.src = songs[currentSong].src;
+    songName.textContent = songs[currentSong].name;
+    singerName.textContent = songs[currentSong].singer;
+
+    progress.value = 0;
+    currentTimeText.textContent = "0:00";
+    durationText.textContent = "0:00";
+
+    statusText.textContent = "Ready to play";
+    renderPlaylist(search.value);
+}
+
+function playSong() {
+    audio.play()
+        .then(function() {
+            playBtn.textContent = "⏸";
+            playBtn.title = "Pause";
+            statusText.textContent =
+                "Now playing: " + songs[currentSong].name;
+            renderPlaylist(search.value);
+        })
+        .catch(function() {
+            statusText.textContent =
+                "Cannot play this file. Check the MP3 path and file name.";
+            playBtn.textContent = "▶";
+        });
+}
+
+playBtn.addEventListener("click", function() {
+    if (audio.paused) {
+        playSong();
+    } else {
+        audio.pause();
+    }
+});
+
+audio.addEventListener("play", function() {
+    playBtn.textContent = "⏸";
+    playBtn.title = "Pause";
+    renderPlaylist(search.value);
+});
+
+audio.addEventListener("pause", function() {
+    playBtn.textContent = "▶";
+    playBtn.title = "Play";
+    renderPlaylist(search.value);
+});
+
+function nextSong() {
+    if (isShuffle && songs.length > 1) {
+        let nextIndex;
+
+        do {
+            nextIndex = Math.floor(Math.random() * songs.length);
+        } while (nextIndex === currentSong);
+
+        currentSong = nextIndex;
+    } else {
+        currentSong = (currentSong + 1) % songs.length;
+    }
+
+    loadSong();
+    playSong();
+}
+
+function previousSong() {
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+    }
+
+    currentSong =
+        (currentSong - 1 + songs.length) % songs.length;
+
+    loadSong();
+    playSong();
+}
+
+document.getElementById("nextBtn")
+    .addEventListener("click", nextSong);
+
+document.getElementById("prevBtn")
+    .addEventListener("click", previousSong);
+
+document.getElementById("shuffleBtn")
+    .addEventListener("click", function() {
+        isShuffle = !isShuffle;
+        this.classList.toggle("active", isShuffle);
+        statusText.textContent =
+            isShuffle ? "Shuffle enabled" : "Shuffle disabled";
+    });
+
+document.getElementById("repeatBtn")
+    .addEventListener("click", function() {
+        isRepeat = !isRepeat;
+        audio.loop = isRepeat;
+        this.classList.toggle("active", isRepeat);
+        statusText.textContent =
+            isRepeat ? "Repeat current song enabled" : "Repeat disabled";
+    });
+
+audio.addEventListener("ended", function() {
+    if (!isRepeat) {
+        nextSong();
+    }
+});
+
+audio.addEventListener("timeupdate", function() {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        progress.value =
+            (audio.currentTime / audio.duration) * 100;
+
+        currentTimeText.textContent = formatTime(audio.currentTime);
+        durationText.textContent = formatTime(audio.duration);
+    }
+});
+
+audio.addEventListener("loadedmetadata", function() {
+    durationText.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener("error", function() {
+    if (audio.error) {
+        statusText.textContent =
+            "Audio file unavailable. Check: " + songs[currentSong].src;
+    }
+});
+
+progress.addEventListener("input", function() {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime =
+            (Number(progress.value) / 100) * audio.duration;
+    }
+});
+
+document.getElementById("volume")
+    .addEventListener("input", function() {
+        audio.volume = Number(this.value);
+    });
+
+search.addEventListener("input", function() {
+    renderPlaylist(this.value);
+});
+
+loadSong();
+</script>
+
+</body>
+</html>
